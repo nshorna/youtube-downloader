@@ -39,7 +39,7 @@ export default function PrivacyPolicy() {
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4">2. Video URLs</h2>
           <p>
-            The YouTube URLs you paste into our service are processed temporarily in memory to generate download
+            The YouTube and TikTok URLs you paste into our service are processed temporarily in memory to generate download
             options. We do not maintain a permanent database of these URLs or the associated video content.
           </p>
         </section>
@@ -55,8 +55,8 @@ export default function PrivacyPolicy() {
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4">4. Third-Party Links</h2>
           <p>
-            Our service may contain links to YouTube. Once you leave our site, you are subject to YouTube&apos;s privacy
-            policy and terms of service.
+            Our service may contain links to YouTube and TikTok. Once you leave our site, you are subject to their privacy
+            policies and terms of service.
           </p>
         </section>
 

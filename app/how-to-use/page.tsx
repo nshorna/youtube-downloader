@@ -5,22 +5,22 @@ import { APP_NAME, SITE_URL } from "@/lib/config"
 
 export const metadata: Metadata = {
   title: `How to Use ${APP_NAME}`,
-  description: `Step-by-step guide on how to download YouTube videos using ${APP_NAME}. Learn how to copy links, select formats, and download videos in just 4 simple steps.`,
+  description: `Step-by-step guide on how to download YouTube and TikTok videos using ${APP_NAME}. Learn how to copy links, select formats, and download videos in just 4 simple steps.`,
   openGraph: {
     title: `How to Use ${APP_NAME} - Step by Step Guide`,
-    description: `Step-by-step guide on how to download YouTube videos using ${APP_NAME}. Learn how to copy links, select formats, and download videos in just 4 simple steps.`,
+    description: `Step-by-step guide on how to download YouTube and TikTok videos using ${APP_NAME}. Learn how to copy links, select formats, and download videos in just 4 simple steps.`,
     url: `${SITE_URL}/how-to-use`,
   },
   twitter: {
     title: `How to Use ${APP_NAME}`,
-    description: `Step-by-step guide on how to download YouTube videos using ${APP_NAME}.`,
+    description: `Step-by-step guide on how to download YouTube and TikTok videos using ${APP_NAME}.`,
   },
 }
 
 /**
  * How to Use Page
  * Server-side page component that displays step-by-step instructions
- * Shows users how to use the YouTube downloader service
+ * Shows users how to use the YouTube/TikTok downloader service
  */
 export default function HowToUse() {
   /**
@@ -30,9 +30,9 @@ export default function HowToUse() {
   const steps = [
     {
       icon: <Copy className="w-10 h-10 text-primary" />,
-      title: "1. Copy YouTube Link",
+      title: "1. Copy the Video Link",
       description:
-        "Go to YouTube, find the video you want to download, and copy its URL from the browser's address bar.",
+        "Go to YouTube or TikTok, find the video you want to download, and copy its URL from the address bar or the Share button.",
     },
     {
       icon: <ClipboardType className="w-10 h-10 text-primary" />,

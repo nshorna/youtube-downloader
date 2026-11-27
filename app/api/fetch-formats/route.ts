@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { fetchFormats } from "@/lib/ytdlp"
-import { youtubeUrlRequestSchema } from "@/lib/validations"
+import { videoUrlRequestSchema } from "@/lib/validations"
 import { verifyAuthToken } from "@/lib/middleware/auth-middleware"
 
 export async function POST(req: NextRequest) {
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
     // Validate request body using Zod schema
     console.log("🔍 [API] Validating URL with Zod schema...")
-    const validationResult = youtubeUrlRequestSchema.safeParse(body)
+    const validationResult = videoUrlRequestSchema.safeParse(body)
 
     if (!validationResult.success) {
       console.log("❌ [API] Validation failed:", validationResult.error.errors)
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
       title: videoData.title,
       thumbnail: videoData.thumbnail,
       videoId: videoData.videoId,
+      webpageUrl: videoData.webpageUrl,
       formats: videoData.formats,
     })
   } catch (error: any) {

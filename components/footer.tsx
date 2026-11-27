@@ -13,7 +13,7 @@ export function Footer() {
               <span>{APP_NAME}</span>
             </Link>
             <p className="text-muted-foreground max-w-sm text-pretty">
-              The fastest and most reliable way to download YouTube videos for offline viewing. Dedicated to quality,
+              The fastest and most reliable way to download YouTube and TikTok videos for offline viewing. Dedicated to quality,
               speed, and simplicity.
             </p>
           </div>

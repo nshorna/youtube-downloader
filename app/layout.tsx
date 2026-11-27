@@ -57,7 +57,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/icon.svg`,
         width: 1200,
         height: 630,
-        alt: `${APP_NAME} - YouTube Video Downloader`,
+        alt: `${APP_NAME} - YouTube & TikTok Video Downloader`,
       },
     ],
   },

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { downloadRequestSchema } from "@/lib/validations"
 import { processDownloadJob } from "@/lib/download-processor"
-import { extractVideoId } from "@/lib/utils"
+import { extractVideoId, isAllowedThumbnailUrl } from "@/lib/utils"
 import { access, constants } from "fs/promises"
 import { verifyAuthToken } from "@/lib/middleware/auth-middleware"
 
@@ -39,6 +39,9 @@ export async function POST(req: NextRequest) {
     const videoTitle = body.videoTitle || "Unknown Title"
     const formatResolution = body.formatResolution || "Unknown"
     const formatExt = body.formatExt || "mp4"
+    // Thumbnail comes from the client; only keep it if it's on a known YouTube/TikTok image host
+    const thumbnail =
+      typeof body.thumbnail === "string" && isAllowedThumbnailUrl(body.thumbnail) ? body.thumbnail : null
 
     // Deduplication: Check if we already have this download
     if (videoId) {
@@ -100,6 +103,7 @@ export async function POST(req: NextRequest) {
         formatId,
         videoId,
         videoTitle,
+        thumbnail,
         formatResolution,
         formatExt,
         status: "PENDING",

@@ -1,9 +1,13 @@
-import { exec, spawn } from "child_process"
+import { execFile, spawn } from "child_process"
 import { existsSync } from "fs"
 import path from "path"
 import { promisify } from "util"
+import { getPlatform, TIKTOK_ID_PREFIX } from "@/lib/utils"
 
-const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
+
+// yt-dlp JSON for long videos can be large; the default 1 MiB buffer is too small
+const YTDLP_MAX_BUFFER = 64 * 1024 * 1024
 
 const YTDLP_JS_RUNTIME = `node:${process.execPath}`
 const YTDLP_COOKIES_FILE =
@@ -30,13 +34,12 @@ function getYtDlpBaseArgs(): string[] {
   return ["--js-runtimes", YTDLP_JS_RUNTIME, ...getYtDlpCookieArgs()]
 }
 
-function shellQuote(value: string): string {
-  return `"${value.replace(/"/g, '\\"')}"`
-}
-
-function ytDlpShellArgs(args: string): string {
-  const baseArgs = getYtDlpBaseArgs().map(shellQuote).join(" ")
-  return `yt-dlp ${baseArgs} ${args}`
+/**
+ * Runs yt-dlp with an argument array (no shell), so URLs can never be interpreted as shell syntax
+ */
+async function runYtDlp(args: string[]): Promise<string> {
+  const { stdout } = await execFileAsync("yt-dlp", ytDlpSpawnArgs(args), { maxBuffer: YTDLP_MAX_BUFFER })
+  return stdout
 }
 
 function ytDlpSpawnArgs(args: string[]): string[] {
@@ -61,6 +64,8 @@ export interface VideoMetadata {
   title: string
   thumbnail: string
   videoId: string
+  /** Canonical page URL from yt-dlp (resolves TikTok share links to the full video URL) */
+  webpageUrl: string
   formats: YtDlpFormat[]
 }
 
@@ -141,7 +146,27 @@ function parseFormatsList(output: string): YtDlpFormat[] {
 }
 
 /**
- * Fetches available formats for a YouTube URL using yt-dlp
+ * TikTok lists every rendition twice (e.g. "h264_540p_1376802-0" and "-1", two CDN mirrors).
+ * Keep one of each and label the codec, since H.265 doesn't play on some devices.
+ */
+function cleanTikTokFormats(formats: YtDlpFormat[]): YtDlpFormat[] {
+  const seen = new Set<string>()
+  const result: YtDlpFormat[] = []
+  for (const format of formats) {
+    const key = format.id.replace(/-\d+$/, "")
+    if (seen.has(key)) continue
+    seen.add(key)
+
+    let codecNote = ""
+    if (format.id.startsWith("h264")) codecNote = "H.264"
+    else if (format.id.startsWith("bytevc1")) codecNote = "H.265 – may not play on older devices"
+    result.push({ ...format, note: [format.note, codecNote].filter(Boolean).join(", ") })
+  }
+  return result
+}
+
+/**
+ * Fetches available formats for a YouTube or TikTok URL using yt-dlp
  */
 export async function fetchFormats(url: string): Promise<VideoMetadata> {
   console.log("📥 [YT-DLP] Fetching formats for URL:", url)
@@ -149,27 +174,32 @@ export async function fetchFormats(url: string): Promise<VideoMetadata> {
   try {
     // First, get video info (title and thumbnail) using --dump-json
     console.log("📥 [YT-DLP] Fetching video metadata...")
-    const { stdout: infoOutput } = await execAsync(ytDlpShellArgs(`--dump-json "${url}"`))
+    const infoOutput = await runYtDlp(["--dump-json", "--no-playlist", url])
     const videoInfo = JSON.parse(infoOutput)
 
+    const platform = getPlatform(url)
     const title = videoInfo.title || "Unknown Title"
     const thumbnail = videoInfo.thumbnail || videoInfo.thumbnails?.[0]?.url || ""
-    const videoId = videoInfo.id || ""
+    const rawId = videoInfo.id || ""
+    const videoId = platform === "tiktok" && rawId ? `${TIKTOK_ID_PREFIX}${rawId}` : rawId
+    const webpageUrl = videoInfo.webpage_url || url
 
     console.log("✅ [YT-DLP] Video metadata fetched:", { title, thumbnail: thumbnail.substring(0, 50) + "...", videoId })
 
     // Then, get format list
     console.log("📥 [YT-DLP] Fetching format list...")
-    const { stdout: formatsOutput } = await execAsync(ytDlpShellArgs(`--list-formats "${url}"`))
+    const formatsOutput = await runYtDlp(["--list-formats", "--no-playlist", url])
     console.log("✅ [YT-DLP] Format list received, parsing...")
 
-    const formats = parseFormatsList(formatsOutput)
+    let formats = parseFormatsList(formatsOutput)
+    if (platform === "tiktok") formats = cleanTikTokFormats(formats)
     console.log(`✅ [YT-DLP] Parsed ${formats.length} formats`)
 
     return {
       title,
       thumbnail,
       videoId,
+      webpageUrl,
       formats,
     }
   } catch (error: any) {
@@ -202,7 +232,7 @@ export async function downloadByFormatId(
     let ext = formatExt || "mp4"
     if (!formatExt) {
       // Get video info to determine the file extension if not provided
-      const { stdout: infoOutput } = await execAsync(ytDlpShellArgs(`--dump-json "${url}"`))
+      const infoOutput = await runYtDlp(["--dump-json", "--no-playlist", url])
       const videoInfo = JSON.parse(infoOutput)
       ext = videoInfo.ext || "mp4"
     }
@@ -214,7 +244,7 @@ export async function downloadByFormatId(
       outputFilename = `${jobId}.${ext}`
     } else {
       // Fallback: get video ID for filename
-      const { stdout: infoOutput } = await execAsync(ytDlpShellArgs(`--dump-json "${url}"`))
+      const infoOutput = await runYtDlp(["--dump-json", "--no-playlist", url])
       const videoInfo = JSON.parse(infoOutput)
       const videoId = videoInfo.id || "unknown"
       outputFilename = `${videoId}.${ext}`
@@ -238,6 +268,7 @@ export async function downloadByFormatId(
         "--newline",
         "--progress-template",
         "%(progress.downloaded_bytes)s/%(progress.total_bytes)s %(progress._percent_str)s",
+        "--no-playlist",
         url,
       ])
 

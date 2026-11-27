@@ -7,9 +7,9 @@ import { APP_NAME } from "@/lib/config"
  */
 export const FAQ_DATA = [
     {
-      question: "Is it legal to download YouTube videos?",
+      question: "Is it legal to download YouTube or TikTok videos?",
       answer:
-        "Downloading videos for personal use is generally considered a gray area, but it violates YouTube's Terms of Service. We encourage using this tool only for content you own, have permission for, or is in the public domain.",
+        "Downloading videos for personal use is generally considered a gray area, but it violates YouTube's and TikTok's Terms of Service. We encourage using this tool only for content you own, have permission for, or is in the public domain.",
     },
     {
       question: "What video formats are supported?",

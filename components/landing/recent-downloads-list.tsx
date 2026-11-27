@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
-import { extractVideoId } from "@/lib/utils"
+import { extractVideoId, TIKTOK_ID_PREFIX } from "@/lib/utils"
 
 /**
  * Interface for recent download data
@@ -13,6 +13,7 @@ import { extractVideoId } from "@/lib/utils"
 interface RecentDownload {
   id: string
   videoTitle: string
+  thumbnail?: string | null
   videoId: string | null
   url: string
   formatResolution: string
@@ -24,13 +25,19 @@ interface RecentDownloadsListProps {
   downloads: RecentDownload[]
 }
 
+const PLACEHOLDER_THUMBNAIL = "/placeholder.svg"
+
 /**
- * Generates YouTube thumbnail URL from video ID
- * Falls back to default thumbnail if videoId is not available
+ * Picks the thumbnail for a recent download.
+ * YouTube thumbnails are built from the video ID; TikTok has no stable thumbnail URL,
+ * so we use the one saved with the job (its signed URL expires, hence the onError fallback).
  */
-function getThumbnailUrl(videoId: string | null): string {
+function getThumbnailUrl(videoId: string | null, storedThumbnail?: string | null): string {
   if (!videoId) {
-    return "/placeholder.svg"
+    return storedThumbnail || PLACEHOLDER_THUMBNAIL
+  }
+  if (videoId.startsWith(TIKTOK_ID_PREFIX)) {
+    return storedThumbnail || PLACEHOLDER_THUMBNAIL
   }
   // Use maxresdefault for best quality, with fallback to hqdefault
   return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
@@ -71,7 +78,7 @@ export function RecentDownloadsList({ downloads }: RecentDownloadsListProps) {
           {downloads.map((download) => {
             // Extract videoId from URL if it's missing (fallback for edge cases)
             const videoId = download.videoId || extractVideoId(download.url)
-            const thumbnailUrl = getThumbnailUrl(videoId)
+            const thumbnailUrl = getThumbnailUrl(videoId, download.thumbnail)
             
             return (
               <div
@@ -86,9 +93,14 @@ export function RecentDownloadsList({ downloads }: RecentDownloadsListProps) {
                     fill
                     className="object-cover"
                     onError={(e) => {
+                      const img = e.currentTarget
                       // Fallback to hqdefault if maxresdefault fails
-                      if (videoId && e.currentTarget.src.includes("maxresdefault")) {
-                        e.currentTarget.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+                      if (videoId && img.src.includes("maxresdefault")) {
+                        img.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+                      } else if (!img.src.endsWith(PLACEHOLDER_THUMBNAIL)) {
+                        // Expired TikTok thumbnail or missing YouTube one
+                        img.srcset = ""
+                        img.src = PLACEHOLDER_THUMBNAIL
                       }
                     }}
                   />

@@ -1,5 +1,5 @@
 import { API_ENDPOINTS, DOWNLOAD_CONFIG } from "@/lib/constants"
-import { generateDownloadFilename } from "@/lib/utils"
+import { generateDownloadFilename, getPlatform } from "@/lib/utils"
 import { APP_NAME } from "@/lib/config"
 import { apiPost, apiGet } from "@/lib/services/api-client"
 
@@ -21,11 +21,13 @@ export interface VideoData {
   title: string
   thumbnail: string
   videoId?: string
+  /** Canonical video URL from yt-dlp (e.g. a TikTok share link resolved to the full URL) */
+  webpageUrl?: string
   formats: Format[]
 }
 
 /**
- * Fetch available formats for a YouTube URL
+ * Fetch available formats for a YouTube or TikTok URL
  */
 export async function fetchFormats(url: string): Promise<VideoData> {
   console.log("📤 [FRONTEND] Sending POST request to fetch formats...")
@@ -49,24 +51,29 @@ export async function fetchFormats(url: string): Promise<VideoData> {
     title: data.title,
     thumbnail: data.thumbnail,
     videoId: data.videoId,
+    webpageUrl: data.webpageUrl,
     formats: data.formats,
   }
 }
 
 /**
  * Create a download job
+ * For TikTok, uses the canonical URL from yt-dlp so the server can extract a stable
+ * video ID for deduplication (share links like vm.tiktok.com/CODE don't contain one).
  */
 export async function createDownloadJob(
   url: string,
   format: Format,
-  videoTitle: string
+  videoData: VideoData
 ): Promise<string> {
   console.log("📤 [FRONTEND] Sending POST request to create download job...")
-  
+
+  const jobUrl = getPlatform(url) === "tiktok" && videoData.webpageUrl ? videoData.webpageUrl : url
   const createResponse = await apiPost(API_ENDPOINTS.DOWNLOAD_CREATE, {
-    url,
+    url: jobUrl,
     formatId: format.id,
-    videoTitle,
+    videoTitle: videoData.title,
+    thumbnail: videoData.thumbnail,
     formatResolution: format.resolution,
     formatExt: format.ext,
   })

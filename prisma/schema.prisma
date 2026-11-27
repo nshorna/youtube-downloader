@@ -26,6 +26,7 @@ model Download {
   formatId        String
   videoId         String?
   videoTitle      String
+  thumbnail       String?
   formatResolution String
   formatExt       String
   status          DownloadStatus @default(PENDING)

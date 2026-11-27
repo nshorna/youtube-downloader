@@ -24,6 +24,7 @@ export async function GET() {
       select: {
         id: true,
         videoTitle: true,
+        thumbnail: true,
         videoId: true,
         url: true,
         formatResolution: true,

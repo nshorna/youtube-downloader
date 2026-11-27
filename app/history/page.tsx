@@ -4,7 +4,7 @@ import { HistoryList } from "@/components/history/history-list"
 
 export const metadata: Metadata = {
   title: `Download History - ${APP_NAME}`,
-  description: `View your download history on ${APP_NAME}. Access previously downloaded YouTube videos.`,
+  description: `View your download history on ${APP_NAME}. Access previously downloaded YouTube and TikTok videos.`,
   robots: {
     index: false,
     follow: false,

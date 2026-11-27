@@ -9,7 +9,7 @@ export function OrganizationSchema() {
     "@type": "Organization",
     name: APP_NAME,
     url: SITE_URL,
-    description: "Fast and simple YouTube video downloader",
+    description: "Fast and simple YouTube and TikTok video downloader",
     sameAs: [], // Add social media links if available
   }
 
@@ -31,7 +31,7 @@ export function WebApplicationSchema() {
     name: APP_NAME,
     url: SITE_URL,
     description:
-      "Download YouTube videos in high quality for offline viewing. Simple, fast, and free.",
+      "Download YouTube and TikTok videos in high quality for offline viewing. Simple, fast, and free.",
     applicationCategory: "UtilityApplication",
     operatingSystem: "Web",
     offers: {
@@ -41,6 +41,7 @@ export function WebApplicationSchema() {
     },
     featureList: [
       "Download YouTube videos",
+      "Download TikTok videos",
       "Multiple format support (MP4, WebM, etc.)",
       "High quality downloads",
       "No registration required",

@@ -155,7 +155,7 @@ function DownloadContentInner() {
 
     try {
       // Step 1: Create download job
-      const jobId = await createDownloadJob(url, format, videoData.title)
+      const jobId = await createDownloadJob(url, format, videoData)
 
       toast({
         title: "Processing",

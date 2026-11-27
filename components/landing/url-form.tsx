@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/input-group"
 import { Clipboard } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { youtubeUrlSchema } from "@/lib/validations"
+import { videoUrlSchema } from "@/lib/validations"
 import { z } from "zod"
 import { trackEvent, trackError, claritySet } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils"
  * Form schema combining URL validation and acknowledgment
  */
 const formSchema = z.object({
-  url: youtubeUrlSchema,
+  url: videoUrlSchema,
   acknowledged: z.boolean().refine((val) => val === true, {
     message: "You must acknowledge the terms to continue",
   }),
@@ -35,7 +35,7 @@ type FormData = z.infer<typeof formSchema>
 
 /**
  * URL Form Component
- * Handles YouTube URL input, validation, and submission
+ * Handles YouTube/TikTok URL input, validation, and submission
  * Widgetized component - no padding/margin applied here
  */
 export function UrlForm() {
@@ -151,7 +151,7 @@ export function UrlForm() {
         <InputGroup className="h-12">
           <InputGroupInput
             type="text"
-            placeholder="Paste YouTube video URL here..."
+            placeholder="Paste a YouTube or TikTok video URL here..."
             className="h-12 text-lg"
             aria-invalid={errors.url ? "true" : "false"}
             {...register("url")}

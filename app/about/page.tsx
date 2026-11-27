@@ -3,10 +3,10 @@ import { APP_NAME, SITE_URL } from "@/lib/config"
 
 export const metadata: Metadata = {
   title: `About ${APP_NAME}`,
-  description: `Learn about ${APP_NAME}, our mission to make web content accessible offline, and how our YouTube video downloader works.`,
+  description: `Learn about ${APP_NAME}, our mission to make web content accessible offline, and how our YouTube and TikTok video downloader works.`,
   openGraph: {
-    title: `About ${APP_NAME} - YouTube Video Downloader`,
-    description: `Learn about ${APP_NAME}, our mission to make web content accessible offline, and how our YouTube video downloader works.`,
+    title: `About ${APP_NAME} - YouTube & TikTok Video Downloader`,
+    description: `Learn about ${APP_NAME}, our mission to make web content accessible offline, and how our YouTube and TikTok video downloader works.`,
     url: `${SITE_URL}/about`,
   },
   twitter: {
@@ -43,7 +43,7 @@ export default function AboutPage() {
           <p className="font-semibold text-destructive mb-2">Important Notice:</p>
           <p className="text-sm">
             {APP_NAME} is intended for content the user owns or has explicit permission to use. Downloading copyrighted
-            content without authorization is not allowed and violates YouTube&apos;s Terms of Service. Users are solely
+            content without authorization is not allowed and violates YouTube&apos;s and TikTok&apos;s Terms of Service. Users are solely
             responsible for their actions and compliance with local laws.
           </p>
         </div>

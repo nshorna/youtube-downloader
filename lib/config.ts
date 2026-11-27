@@ -15,9 +15,9 @@ export const SITE_URL =
  * SEO metadata constants
  */
 export const SEO = {
-  defaultTitle: `${APP_NAME} - Fast & Simple YouTube Downloader`,
+  defaultTitle: `${APP_NAME} - Fast & Simple YouTube & TikTok Downloader`,
   defaultDescription:
-    "Download YouTube videos in high quality for offline viewing. Simple, fast, and free.",
+    "Download YouTube and TikTok videos in high quality for offline viewing. Simple, fast, and free.",
   keywords: [
     "youtube downloader",
     "youtube video downloader",
@@ -27,6 +27,10 @@ export const SEO = {
     "free youtube downloader",
     "youtube video converter",
     "offline youtube videos",
+    "tiktok downloader",
+    "tiktok video downloader",
+    "download tiktok videos",
+    "tiktok to mp4",
   ],
   author: APP_NAME,
   siteName: APP_NAME,
